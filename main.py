@@ -1,6 +1,8 @@
+import sqlite3
 from fastapi import FastAPI
 from datetime import date
 from pydantic import BaseModel
+
 
 app = FastAPI()
 
@@ -19,9 +21,6 @@ def add_workout(workout : Workout):
     workouts.append(workout)
     return workout
 
-@app.get("/workouts")
-def get_workouts():
-    return workouts
 
 
 @app.get("/about")
@@ -32,6 +31,16 @@ def about():
 @app.get("/")
 def home():
     return {"message": "Welcome"}
+
+
+@app.get("/workouts")
+def get_workouts():
+    conn = sqlite3.connect("tracker.db")    #1. open database file
+    conn.row_factory = sqlite3.Row           #2. keep column names
+    rows = conn.execute("SELECT * FROM workouts").fetchall()   #3. run SQL, get all rows
+    conn.close()                             #4. close database file
+    return [dict(row) for row in rows]          #5. turn rows into dictionaries and return them
+
 
 
 
