@@ -15,11 +15,15 @@ class Workout(BaseModel):
     calories_burned: float
     date: date
 
-workouts = []
+
 @app.post("/workouts")
 def add_workout(workout : Workout):
-    workouts.append(workout)
-    return workout
+    conn = sqlite3.connect("tracker.db")
+    cursor = conn.execute("INSERT INTO workouts (sport, name, steps, distance_km, duration_mins, calories_burned, date) VALUES (?, ?, ?, ?, ?, ?, ?)", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date))
+    conn.commit()
+    conn.close()
+    return {"id": cursor.lastrowid, **workout.model_dump()}
+    
 
 
 
