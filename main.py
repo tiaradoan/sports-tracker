@@ -1,7 +1,8 @@
 import sqlite3
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from datetime import date
 from pydantic import BaseModel
+
 
 
 app = FastAPI()
@@ -45,6 +46,16 @@ def get_workouts():
     conn.close()                             #4. close database file
     return [dict(row) for row in rows]          #5. turn rows into dictionaries and return them
 
+
+@app.get("/workouts/{workout_id}")
+def get_workout(workout_id: int):
+    conn = sqlite3.connect("tracker.db")
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM workouts WHERE id = ?", (workout_id,)).fetchone()
+    conn.close()
+    if row is None:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return dict(row)
 
 
 
