@@ -58,4 +58,14 @@ def get_workout(workout_id: int):
     return dict(row)
 
 
+@app.delete("/workouts/{workout_id}")
+def delete_workout(workout_id: int):
+    conn = sqlite3.connect("tracker.db")
+    cursor = conn.execute("DELETE FROM workouts WHERE id = ?", (workout_id,))
+    conn.commit()
+    conn.close()
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return {"message": "Workout deleted"}
+
 
