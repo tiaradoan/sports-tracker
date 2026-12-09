@@ -68,4 +68,12 @@ def delete_workout(workout_id: int):
         raise HTTPException(status_code=404, detail="Workout not found")
     return {"message": "Workout deleted"}
 
-
+@app.put("/workouts/{workout_id}")
+def update_workout(workout_id: int, workout: Workout):
+    conn = sqlite3.connect("tracker.db")
+    cursor = conn.execute("UPDATE workouts SET sport = ?, name = ?, steps = ?, distance_km = ?, duration_mins = ?, calories_burned = ?, date = ? WHERE id = ?", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date, workout_id))
+    conn.commit()
+    conn.close()
+    if cursor.rowcount == 0:
+        raise HTTPException(status_code=404, detail="Workout not found")
+    return {"id": workout_id, **workout.model_dump()}
