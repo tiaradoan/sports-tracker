@@ -105,3 +105,21 @@ def get_stats():
         "best_day": dict(best_day) if best_day else None,
         "goal_days": [dict(row) for row in goal_days],
     }
+
+@app.get("/stats/daily")
+def get_daily_stats():
+    conn = sqlite3.connect("tracker.db")
+    conn.row_factory = sqlite3.Row
+    total = conn.execute("SELECT date, SUM(steps) AS steps, COUNT(*) AS walks FROM workouts GROUP BY date ORDER BY date").fetchall()
+    conn.close()
+    return [dict(row) for row in total]
+
+
+
+
+
+
+
+
+
+
