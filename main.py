@@ -115,6 +115,20 @@ def get_daily_stats():
     return [dict(row) for row in total]
 
 
+@app.get("/leaderboard")
+def get_leaderboard():
+    conn = sqlite3.connect("tracker.db")
+    conn.row_factory = sqlite3.Row
+    leaderboard = conn.execute(
+        "SELECT users.name AS name, SUM(steps) AS total_steps "
+        "FROM workouts JOIN users ON workouts.user_id = users.id "
+        "GROUP BY users.name "
+        "ORDER BY SUM(steps) DESC").fetchall()
+    conn.close()
+    return [dict(row) for row in leaderboard]
+
+
+
 
 
 
