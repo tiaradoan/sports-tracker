@@ -92,12 +92,12 @@ def get_stats():
     #2.best day: one row
     best_day = conn.execute(
         "SELECT date, SUM(steps) AS steps FROM workouts "
-        "GROUP BY date ORDER BY steps DESC LIMIT 1").fetchone()
+        "GROUP BY date ORDER BY SUM(steps) DESC LIMIT 1").fetchone()
 
     #3.days that hit 10000 steps: many rows
     goal_days = conn.execute(
         "SELECT date, SUM(steps) AS steps FROM workouts " 
-        "GROUP BY date HAVING steps >= 10000").fetchall()
+        "GROUP BY date HAVING SUM(steps) >= 10000").fetchall()
     conn.close()
 
     return {
