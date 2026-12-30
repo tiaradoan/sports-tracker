@@ -15,12 +15,13 @@ class Workout(BaseModel):
     duration_mins: int 
     calories_burned: float
     date: date
+    user_id: int
 
 
 @app.post("/workouts")
 def add_workout(workout : Workout):
     conn = sqlite3.connect("tracker.db")
-    cursor = conn.execute("INSERT INTO workouts (sport, name, steps, distance_km, duration_mins, calories_burned, date) VALUES (?, ?, ?, ?, ?, ?, ?)", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date))
+    cursor = conn.execute("INSERT INTO workouts (sport, name, steps, distance_km, duration_mins, calories_burned, date, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date, workout.user_id))
     conn.commit()
     conn.close()
     return {"id": cursor.lastrowid, **workout.model_dump()}
@@ -71,7 +72,7 @@ def delete_workout(workout_id: int):
 @app.put("/workouts/{workout_id}")
 def update_workout(workout_id: int, workout: Workout):
     conn = sqlite3.connect("tracker.db")
-    cursor = conn.execute("UPDATE workouts SET sport = ?, name = ?, steps = ?, distance_km = ?, duration_mins = ?, calories_burned = ?, date = ? WHERE id = ?", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date, workout_id))
+    cursor = conn.execute("UPDATE workouts SET sport = ?, name = ?, steps = ?, distance_km = ?, duration_mins = ?, calories_burned = ?, date = ?, user_id = ? WHERE id = ?", (workout.sport, workout.name, workout.steps, workout.distance_km, workout.duration_mins, workout.calories_burned, workout.date, workout.user_id, workout_id))
     conn.commit()
     conn.close()
     if cursor.rowcount == 0:
