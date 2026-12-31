@@ -1,7 +1,9 @@
 import sqlite3
 from fastapi import FastAPI, HTTPException
 from datetime import date
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
 
 
 
@@ -10,10 +12,10 @@ app = FastAPI()
 class Workout(BaseModel):
     sport: str
     name: str
-    steps: int
-    distance_km: float
-    duration_mins: int 
-    calories_burned: float
+    steps: int = Field (ge=0)
+    distance_km: float = Field (ge=0)
+    duration_mins: int = Field (ge=0)
+    calories_burned: float = Field (ge=0)
     date: date
     user_id: int
 
@@ -127,6 +129,7 @@ def get_leaderboard():
         "ORDER BY SUM(steps) DESC").fetchall()
     conn.close()
     return [dict(row) for row in leaderboard]
+
 
 
 
